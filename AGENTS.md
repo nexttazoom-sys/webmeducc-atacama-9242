@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project architecture
+- The fixed eleven-course catalog and quote helpers live in `src/lib/courses.ts` so cards, filters, and tests use one source.
+- The site is one page with section anchors as requested; category filters use validated URL search state so links and reloads preserve the selection.
+- Reusable presentation lives in `src/components/meducc.tsx`; semantic colors and automatic system dark mode live in `src/styles.css`.
+- The carousel starts after hydration, honors reduced motion, and manual navigation stops autoplay for accessible reading.
+- Uploaded and generated artwork use CDN asset pointers; only the downsized favicon is stored in public.

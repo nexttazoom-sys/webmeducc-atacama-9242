@@ -1,23 +1,39 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { Award, ShieldCheck, Monitor, MapPin, ArrowUpRight, BadgeCheck, HardHat, ChartNoAxesCombined, Handshake, Check, MessageCircle, Mail, Globe, Target, Eye, ArrowRight } from 'lucide-react';
+import { Brand, CourseCard, HeroCarousel, WhatsAppButton } from '@/components/meducc';
+import { categories, filterCourses, whatsappUrl } from '@/lib/courses';
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
-export const Route = createFileRoute("/")({
-  component: Index,
+const title = 'OTEC MEDUCC Atacama | Capacitación SENCE en Copiapó';
+const description = 'Impulsa tu futuro con cursos certificados de seguridad minera, liderazgo, primeros auxilios, Excel e inglés en Copiapó. Capacitación SENCE a la medida de tu empresa.';
+export const Route = createFileRoute('/')({
+ validateSearch: (search: Record<string, unknown>) => ({ categoria: typeof search['categoria'] === 'string' ? search['categoria'] : 'Todos' }),
+ head: () => ({ meta: [{ title }, { name: 'description', content: description }, { property: 'og:title', content: title }, { property: 'og:description', content: description }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] }),
+ component: Index,
 });
-
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
+const benefits = [
+ { icon: BadgeCheck, title: 'Experiencia y calidad', text: 'Formación con estándares certificados y programas orientados a los desafíos de tu industria.' },
+ { icon: HardHat, title: 'Relatores con experiencia real', text: 'Aprende con profesionales que conocen el trabajo en terreno y la realidad de las faenas.' },
+ { icon: ChartNoAxesCombined, title: 'Resultados medibles', text: 'Competencias prácticas que se traducen en personas más preparadas y procesos más seguros.' },
+ { icon: Handshake, title: 'Acompañamiento permanente', text: 'Estamos contigo desde la cotización hasta el cierre de tu capacitación.' },
+];
 function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
+ const { categoria } = Route.useSearch();
+ const active = categories.some(c => c === categoria) ? categoria : 'Todos';
+ const visibleCourses = filterCourses(active);
+ return <><a href="#contenido" className="skip-link">Saltar al contenido</a>
+ <div className="topbar"><div className="container"><span><ShieldCheck size={13} />OTEC acreditada SENCE <b>·</b> Norma NCh 2728:2015 <b>·</b> Res. Exenta N° 1652</span><span><MapPin size={13} />Copiapó, Región de Atacama <b>·</b> Cotización directa por WhatsApp</span></div></div>
+ <header className="site-header"><div className="container header-inner"><a className="home-brand" href="#" aria-label="MEDUCC Atacama, inicio"><Brand /></a><nav aria-label="Navegación principal"><a href="#cursos">Cursos</a><a href="#beneficios">Por qué elegirnos</a><a href="#cotizar">Cómo cotizar</a><a href="#nosotros">Nosotros</a><a href="#contacto">Contacto</a></nav><WhatsAppButton className="header-quote" /></div></header>
+ <main id="contenido"><HeroCarousel />
+ <section className="trust-strip" aria-label="Acreditaciones y modalidades"><div className="container trust-grid">{[{icon: Award, title:'Acreditados SENCE', text:'Capacitación con respaldo'},{icon:ShieldCheck,title:'Norma NCh 2728',text:'Calidad en cada proceso'},{icon:Monitor,title:'Presencial y online',text:'Aprende a tu manera'},{icon:MapPin,title:'Hechos en Atacama',text:'Comprometidos con nuestra región'}].map(item => <div className="trust-item" key={item.title}><item.icon size={28} strokeWidth={1.6} /><span><strong>{item.title}</strong><small>{item.text}</small></span></div>)}</div></section>
+ <section className="catalog section-space" id="cursos"><div className="container"><div className="section-heading"><div><span className="eyebrow">CONOCIMIENTO QUE ABRE OPORTUNIDADES</span><h2>Encuentra tu próxima <span>capacitación.</span></h2><p>Formación práctica para trabajar con confianza y llegar más lejos.</p></div><span className="catalog-count"><span />11 cursos · Un futuro de posibilidades</span></div>
+ <div className="filter-row"><div className="filters" aria-label="Filtrar cursos por categoría">{categories.map(category => <Link key={category} to="/" search={{ categoria: category }} hash="cursos" resetScroll={false} className={active === category ? 'filter active' : 'filter'} aria-current={active === category ? 'true' : undefined}>{category}</Link>)}</div><span className="result-count" aria-live="polite">{visibleCourses.length} cursos disponibles</span></div>
+ <div className="course-grid">{visibleCourses.map(course => <CourseCard key={course.id} course={course} />)}</div>
+ <div className="custom-course"><div className="custom-icon"><Target size={29} /></div><div><h3>Tu empresa tiene desafíos únicos. Tu capacitación también.</h3><p>También desarrollamos cursos a la medida de tu empresa y de los procesos específicos de tu faena.</p></div><WhatsAppButton message="Hola, quiero cotizar un curso a la medida de mi empresa y de los procesos de mi faena.">Cotizar a la medida</WhatsAppButton></div>
+ </div></section>
+ <section className="benefits section-space" id="beneficios"><div className="container"><div className="center-heading"><span className="eyebrow">MÁS QUE CAPACITACIÓN, UN COMPROMISO</span><h2>¿Por qué elegir <span>MEDUCC Atacama?</span></h2><p>Personas capacitadas, empresas más seguras y un mejor Atacama.</p></div><div className="benefit-grid">{benefits.map(b => <article key={b.title}><span className="benefit-icon"><b.icon size={29} strokeWidth={1.5} /></span><h3>{b.title}</h3><p>{b.text}</p></article>)}</div><div className="benefit-note"><Check size={16} />Acreditados SENCE<span>·</span><Check size={16} />Certificados NCh 2728:2015<span>·</span><Check size={16} />Cursos certificados por CERTHIA</div></div></section>
+ <section className="steps section-space" id="cotizar"><div className="container"><div className="center-heading"><span className="eyebrow">SIMPLE, DIRECTO Y SIN COMPLICACIONES</span><h2>Tu próxima capacitación, <span>en tres pasos.</span></h2><p>Conversemos sobre lo que necesitas. Nosotros te acompañamos.</p></div><div className="steps-grid">{[{n:'01',icon:Monitor,title:'Elige tu curso',text:'Explora nuestro catálogo y encuentra la capacitación que tu equipo necesita.'},{n:'02',icon:MessageCircle,title:'Cotiza por WhatsApp',text:'Cuéntanos el curso, la cantidad de participantes y la modalidad que prefieres.'},{n:'03',icon:BadgeCheck,title:'Recibe tu programa',text:'Te entregamos una propuesta y el programa adaptado a tus objetivos.'}].map(step => <article key={step.n}><div className="step-top"><span>{step.n}</span><step.icon size={28} /></div><h3>{step.title}</h3><p>{step.text}</p></article>)}</div><div className="center-action"><WhatsAppButton message="Hola, quiero cotizar una capacitación. Me gustaría conocer el programa y las modalidades disponibles.">Comencemos a conversar</WhatsAppButton><small>Atención cercana · Cotización sin compromiso</small></div></div></section>
+ <section className="about section-space" id="nosotros"><div className="container about-grid"><div><span className="eyebrow">DE ATACAMA, PARA ATACAMA</span><h2>Formación que impulsa <span>tu futuro.</span></h2><p className="about-lead">Creemos en el potencial de las personas y en el poder de la capacitación para transformar su entorno.</p><p>Somos OTEC MEDUCC Atacama Ltda., un organismo técnico de capacitación en Copiapó. Acompañamos a personas y empresas con capacitación estratégica, calidad certificada y un profundo compromiso con el desarrollo regional.</p><div className="about-seal"><Award size={31} /><span><strong>Excelencia en cada capacitación</strong><small>NCh 2728:2015 · Res. Exenta N° 1652</small></span></div></div><div className="mission-cards"><article><Eye size={28} /><div><h3>Nuestra visión</h3><p>Ser un referente de capacitación en Atacama, contribuyendo al crecimiento de las personas y a una industria más segura, competitiva y sostenible.</p></div></article><article><Target size={28} /><div><h3>Nuestra misión</h3><p>Desarrollar competencias con formación práctica y de calidad, conectando las necesidades de las empresas con el talento de las personas de nuestra región.</p></div></article></div></div></section>
+ <section className="contact-section" id="contacto"><div className="container"><div className="contact-box"><div><span className="eyebrow">EL PRIMER PASO ES CONVERSAR</span><h2>Hagamos crecer <span>tu equipo.</span></h2><p>Cuéntanos qué necesitas. Diseñemos juntos tu próxima capacitación.</p><WhatsAppButton message="Hola MEDUCC Atacama, me gustaría conversar sobre una capacitación para mi equipo.">Hablemos por WhatsApp</WhatsAppButton></div><div className="contact-details"><a href={whatsappUrl('Hola, quiero información sobre sus capacitaciones.')} target="_blank" rel="noopener noreferrer"><MessageCircle /><span><small>WHATSAPP</small><strong>+56 9 2631 8579</strong></span><ArrowUpRight size={17} /></a><div><Mail /><span><small>CORREO ELECTRÓNICO</small><strong>meduccatacama@gmail.com</strong></span></div><div><MapPin /><span><small>ENCUÉNTRANOS EN COPIAPÓ</small><strong>Pasaje Gerona N°4028, Villa El Español 2</strong></span></div><div><Globe /><span><small>SITIO WEB</small><strong>www.meduccatacama.cl</strong></span></div></div></div></div></section>
+ </main><footer><div className="container"><div className="footer-main"><div><Brand /><p>Personas capacitadas, empresas más seguras<br />y un mejor Atacama.</p></div><div><strong>Capacitación con respaldo</strong><div className="footer-certifications"><span>SENCE</span><span>NCh 2728:2015</span><span>CERTHIA</span></div></div><a href="#cursos">Explora nuestros cursos <ArrowRight size={17} /></a></div><div className="footer-bottom"><span>© 2026 OTEC MEDUCC Atacama Ltda. Todos los derechos reservados.</span><span>Copiapó · Región de Atacama · Chile</span></div></div></footer>
+ <a className="floating-wa" href={whatsappUrl('Hola, quiero cotizar una capacitación con OTEC MEDUCC Atacama.')} target="_blank" rel="noopener noreferrer" aria-label="Cotizar por WhatsApp"><MessageCircle size={28} /></a></>;
 }
